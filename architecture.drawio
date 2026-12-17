@@ -1,0 +1,62 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T14:35:00.000Z" agent="Gemini" version="24.7.17" type="device">
+  <diagram id="pd-warehouse-arch" name="PagerDuty Data Pipeline Architecture">
+    <mxGraphModel dx="1100" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1020" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TOP CARD: PYTHON & DBT TRANSFORMATION -->
+        <mxCell id="etl_card" value="* Python&#10;* DBT (transformation)" style="shape=card;whiteSpace=wrap;html=0;size=22;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=13;fontColor=#000000;align=center;verticalAlign=middle;points=[[0.5,1]];" vertex="1" parent="1">
+          <mxGeometry x="230" y="50" width="210" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- DATA SOURCE BOX -->
+        <mxCell id="ds_box" value="PagerDuty" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=14;fontColor=#000000;align=center;verticalAlign=middle;points=[[1,0.5]];" vertex="1" parent="1">
+          <mxGeometry x="60" y="220" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_label" value="Data source" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="60" y="320" width="180" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- DATA STORAGE BOX -->
+        <mxCell id="dw_box" value="ClickHouse&#10;data warehouse" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=14;fontColor=#000000;align=center;verticalAlign=middle;points=[[0,0.5],[1,0.5]];" vertex="1" parent="1">
+          <mxGeometry x="430" y="220" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="dw_label" value="Data storage" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="430" y="320" width="190" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- DATA VISUALISATION BOX -->
+        <mxCell id="viz_box" value="Metabase dashboard" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=14;fontColor=#000000;align=center;verticalAlign=middle;points=[[0,0.5]];" vertex="1" parent="1">
+          <mxGeometry x="780" y="220" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="viz_label" value="Data&#10;visualisation" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="780" y="320" width="180" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- CONNECTORS -->
+        <mxCell id="arrow_ds_dw" value="" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;endFill=1;" edge="1" parent="1" source="ds_box" target="dw_box">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="265" as="sourcePoint" />
+            <mxPoint x="430" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="line_etl_arrow" value="" style="edgeStyle=none;rounded=0;html=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;strokeColor=#000000;strokeWidth=1.5;endArrow=none;" edge="1" parent="1" source="etl_card">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="335" y="150" as="sourcePoint" />
+            <mxPoint x="335" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow_dw_viz" value="" style="edgeStyle=none;rounded=0;html=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#000000;strokeWidth=1.5;endArrow=classic;endFill=1;" edge="1" parent="1" source="dw_box" target="viz_box">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="620" y="265" as="sourcePoint" />
+            <mxPoint x="780" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net" agent="Gemini">
+  <diagram id="clickhouse-erd-complete" name="ClickHouse Data Warehouse ERD">
+    <mxGraphModel dx="771" dy="733" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1340" pageHeight="480" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bronze_raw" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#D84315;fontColor=#FFFFFF;strokeColor=#BF360C;rounded=1;arcSize=6;points=[[0,0.5],[1,0.5]];" value="raw_pagerduty_v1 (Bronze)" vertex="1">
+          <mxGeometry height="115" width="270" x="40" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="bronze_raw_cols" parent="bronze_raw" style="text;strokeColor=none;fillColor=#FBE9E7;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;spacingBottom=6;overflow=hidden;rotatable=0;fontSize=11;fontColor=#1A1A2E;" value="PK  ingested_at : DateTime(UTC)&#xa;      raw_payload : String (JSON)" vertex="1">
+          <mxGeometry height="85" width="270" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="stg_incidents" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1565C0;fontColor=#FFFFFF;strokeColor=#0D47A1;rounded=1;arcSize=6;points=[[0,0.5],[1,0.5]];" value="stg_pagerduty_incidents (Staging)" vertex="1">
+          <mxGeometry height="300" width="330" x="460" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="stg_incidents_cols" parent="stg_incidents" style="text;strokeColor=none;fillColor=#E3F2FD;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;spacingBottom=6;overflow=hidden;rotatable=0;fontSize=11;fontColor=#0D1B2A;" value="PK  incident_number : Int64&#xa;--------------------------------------------------------&#xa;      title : String&#xa;      status : LowCardinality(String)&#xa;      priority : LowCardinality(String)&#xa;      urgency : LowCardinality(String)&#xa;      resolver_name : String&#xa;      default_ttr_mins : Float64&#xa;      actual_ttr_mins : Float64&#xa;      ttr_adjustment_status : LowCardinality(String)&#xa;      ttr_adjustment_reason : String&#xa;      category : LowCardinality(String)&#xa;      application_impact : LowCardinality(String)&#xa;      infrastructure_impact : LowCardinality(String)&#xa;      context_source : LowCardinality(String)&#xa;      last_ingested_at : DateTime(UTC)" vertex="1">
+          <mxGeometry height="270" width="330" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="fct_incidents" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#2E7D32;fontColor=#FFFFFF;strokeColor=#1B5E20;rounded=1;arcSize=6;points=[[0,0.5],[1,0.5]];" value="fct_pagerduty_incidents (Fact)" vertex="1">
+          <mxGeometry height="350" width="350" x="940" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fct_incidents_cols" parent="fct_incidents" style="text;strokeColor=none;fillColor=#E8F5E9;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=8;spacingBottom=6;overflow=hidden;rotatable=0;fontSize=11;fontColor=#1A1A2E;" value="PK  incident_id : Int64&#xa;FK  incident_number : Int64 (to stg_pagerduty_incidents)&#xa;--------------------------------------------------------&#xa;      title : String&#xa;      status : LowCardinality(String)&#xa;      priority : LowCardinality(String)&#xa;      urgency : LowCardinality(String)&#xa;      resolver_name : String&#xa;      tta_seconds : Float64&#xa;      default_ttr_mins : Float64&#xa;      actual_ttr_mins : Float64&#xa;      actual_duration_seconds : Nullable(Float64)&#xa;      is_manually_adjusted : UInt8&#xa;      ttr_adjustment_status : LowCardinality(String)&#xa;      ttr_adjustment_reason : String&#xa;      category : LowCardinality(String)&#xa;      application_impact : LowCardinality(String)&#xa;      infrastructure_impact : LowCardinality(String)&#xa;      context_source : LowCardinality(String)&#xa;      last_ingested_at : DateTime(UTC)" vertex="1">
+          <mxGeometry height="320" width="350" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="erd_bronze_stg" edge="1" parent="1" source="bronze_raw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#D84315;strokeWidth=2;startArrow=ERmany;endArrow=ERmandOne;startFill=0;endFill=0;fontSize=10;fontColor=#BF360C;" target="stg_incidents" value="N : 1 (argMax)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="310" y="223" as="sourcePoint" />
+            <mxPoint x="460" y="225" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd_stg_fct" edge="1" parent="1" source="stg_incidents" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1565C0;strokeWidth=2;startArrow=ERmandOne;endArrow=ERmandOne;startFill=0;endFill=0;fontSize=10;fontColor=#0D47A1;" target="fct_incidents" value="1 : 1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="225" as="sourcePoint" />
+            <mxPoint x="940" y="225" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
