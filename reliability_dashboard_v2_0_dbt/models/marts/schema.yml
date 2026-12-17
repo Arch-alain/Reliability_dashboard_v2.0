@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: fct_pagerduty_incidents
+    columns:
+      - name: incident_product_key
+        tests:
+          - unique
+          - not_null
+      - name: incident_number
+        tests:
+          - not_null
+      - name: impacted_product
+        tests:
+          - not_null
+      - name: effective_ttr_mins
+        tests:
+          - not_null

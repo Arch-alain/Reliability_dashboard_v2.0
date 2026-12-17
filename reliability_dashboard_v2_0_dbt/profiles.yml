@@ -1,0 +1,12 @@
+reliability_dashboard_v2_0_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      driver: http
+      host: localhost
+      port: 8123
+      user: alainclickhouse
+      password: password_clickhouse
+      schema: reliability_db  # In ClickHouse, the schema IS the database
+      threads: 4

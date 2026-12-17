@@ -1,0 +1,7 @@
+version: 2
+
+sources:
+  - name: bronze_layer
+    schema: reliability_db
+    tables:
+      - name: raw_pagerduty_v1
