@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "PagerDuty Incident ETL API Collection",
+    "description": "Endpoint collection for extracting PagerDuty incidents, log entries (TTA), custom field values (live context), and raw analytics (TTR & manual effort overrides).",
+    "schema": "https://schema.postman.com/collection/json/v2.1.0/draft-07/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.pagerduty.com",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "YOUR_PAGERDUTY_API_KEY",
+      "type": "string"
+    },
+    {
+      "key": "incident_number",
+      "value": "7624",
+      "type": "string"
+    },
+    {
+      "key": "incident_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "since",
+      "value": "2026-11-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "until",
+      "value": "2026-12-10T23:59:59Z",
+      "type": "string"
+    },
+    {
+      "key": "team_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "service_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. List Incidents (Batch Extraction)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token token={{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/vnd.pagerduty+json;version=2",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/incidents?since={{since}}&until={{until}}&time_zone=UTC&limit=100&offset=0&sort_by=created_at:asc&statuses[]=triggered&statuses[]=acknowledged&statuses[]=resolved&include[]=first_trigger_log_entries",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "incidents"
+          ],
+          "query": [
+            {
+              "key": "since",
+              "value": "{{since}}",
+              "description": "Start of UTC time window (ISO-8601)"
+            },
+            {
+              "key": "until",
+              "value": "{{until}}",
+              "description": "End of UTC time window (ISO-8601)"
+            },
+            {
+              "key": "time_zone",
+              "value": "UTC"
+            },
+            {
+              "key": "limit",
+              "value": "100",
+              "description": "Max 100 per page"
+            },
+            {
+              "key": "offset",
+              "value": "0",
+              "description": "Pagination offset (max 10,000)"
+            },
+            {
+              "key": "sort_by",
+              "value": "created_at:asc"
+            },
+            {
+              "key": "statuses[]",
+              "value": "triggered"
+            },
+            {
+              "key": "statuses[]",
+              "value": "acknowledged"
+            },
+            {
+              "key": "statuses[]",
+              "value": "resolved"
+            },
+            {
+              "key": "include[]",
+              "value": "first_trigger_log_entries",
+              "description": "Includes monitoring alert payload details"
+            },
+            {
+              "key": "team_ids[]",
+              "value": "{{team_id}}",
+              "description": "Enable to filter by team ID",
+              "disabled": true
+            },
+            {
+              "key": "service_ids[]",
+              "value": "{{service_id}}",
+              "description": "Enable to filter by service ID",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Fetches paginated incidents within [since, until] matching team_ids[] and service_ids[] filters."
+      }
+    },
+    {
+      "name": "2. Get Single Incident (Resolve ID & Service)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const body = pm.response.json();",
+              "    if (body && body.incident && body.incident.id) {",
+              "        pm.collectionVariables.set('incident_id', body.incident.id);",
+              "        console.log('Saved incident_id:', body.incident.id);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token token={{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/vnd.pagerduty+json;version=2",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/incidents/{{incident_number}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "incidents",
+            "{{incident_number}}"
+          ]
+        },
+        "description": "Fetches a single incident by human-readable incident_number (e.g. 7624) or alphanumeric ID, and automatically stores the alphanumeric incident_id for subsequent requests."
+      }
+    },
+    {
+      "name": "3. Get Incident Log Entries (TTA Calculation)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token token={{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/vnd.pagerduty+json;version=2",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/incidents/{{incident_id}}/log_entries?time_zone=UTC&limit=100",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "incidents",
+            "{{incident_id}}",
+            "log_entries"
+          ],
+          "query": [
+            {
+              "key": "time_zone",
+              "value": "UTC"
+            },
+            {
+              "key": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "description": "Retrieves chronological lifecycle log entries (trigger_log_entry, acknowledge_log_entry, resolve_log_entry) to calculate Time to Acknowledge (TTA)."
+      }
+    },
+    {
+      "name": "4. Get Incident Custom Field Values (Live Context)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token token={{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/vnd.pagerduty+json;version=2",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/incidents/{{incident_id}}/custom_fields/values",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "incidents",
+            "{{incident_id}}",
+            "custom_fields",
+            "values"
+          ]
+        },
+        "description": "Retrieves post-cutoff incident custom field values (impacted_product, category, external_partner, application_impact, infrastructure_impact)."
+      }
+    },
+    {
+      "name": "5. Get Incident Raw Analytics (TTR & Manual Overrides)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token token={{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/vnd.pagerduty+json;version=2",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/analytics/raw/incidents/{{incident_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "analytics",
+            "raw",
+            "incidents",
+            "{{incident_id}}"
+          ]
+        },
+        "description": "Fetches pre-computed seconds_to_resolve and manual UI duration overrides (user_defined_effort_seconds) for a single resolved incident."
+      }
+    },
+    {
+      "name": "6. Get Incident Notes (Fallback Context)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token token={{api_key}}",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/vnd.pagerduty+json;version=2",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/incidents/{{incident_id}}/notes",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "incidents",
+            "{{incident_id}}",
+            "notes"
+          ]
+        },
+        "description": "Retrieves engineer notes attached to an incident as a fallback context source."
+      }
+    }
+  ]
+}

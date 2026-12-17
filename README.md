@@ -64,26 +64,6 @@ Operational reviews occasionally require adjusting an incident's recorded resolu
 
 > **Note:** PagerDuty does not provide a public API endpoint to directly modify an incident's native `user_defined_effort_seconds`; adjustments are made via the PagerDuty Web UI **Edit Incident Duration** action. Audit details for these edits are recorded in `GET /incidents/{incident_id}/log_entries`.
 
----
-
-## Eventual Consistency & Deduplication
-
-Because PagerDuty's Raw Analytics endpoint processes metrics asynchronously (5–15 minutes typical lag, up to 24 hours during peak load) and filters `GET /incidents` by `created_at` rather than `updated_at`, this pipeline uses three safeguards:
-
-1. **Retry & Backoff:** Automatic exponential backoff respecting `Retry-After` headers for `429 Too Many Requests` and transient `5xx` errors.
-2. **Rolling Lookback Window:** Scheduled runs re-ingest a rolling 3–7 day window so late UI edits are re-fetched and appended to the Bronze layer.
-3. **ClickHouse `argMax` Deduplication:** Downstream staging and fact models collapse multiple ingested snapshots into the single latest record per incident using `last_ingested_at` (`ingested_at`):
-   ```sql
-   SELECT
-       incident_number,
-       argMax(actual_ttr_mins, ingested_at) AS actual_ttr_mins,
-       argMax(ttr_adjustment_status, ingested_at) AS ttr_adjustment_status,
-       max(ingested_at) AS last_ingested_at
-   FROM bronze_layer.raw_pagerduty_v1
-   GROUP BY incident_number;
-   ```
-
----
 
 ## ClickHouse Data Warehouse Models
 
